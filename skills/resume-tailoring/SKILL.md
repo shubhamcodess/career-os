@@ -92,7 +92,7 @@ Rules:
   number, decline, and offer the nearest real countable fact from the master doc instead
   ("one class per new integration", "6 flows", "10+ repositories").
 
-## Step 4 — Ask everything in one round
+## Step 4 — The brief: ask everything in one round
 
 Collect the open questions and ask them **together, once**, before drafting. Skip anything the
 preferences file, config or master doc already answers. Typical gaps:
@@ -101,11 +101,40 @@ preferences file, config or master doc already answers. Typical gaps:
 - Verification links for certifications that will be listed.
 - Real numbers behind bullets that have none (team size, volumes, before/after timings).
   Offer "skip the number" as an option; then name the design instead of inventing a figure.
-- Page target if the preferences file does not set one.
 - Which of two equally strong projects to feature, when space allows only one.
 
+These six decisions caused most re-versions in past runs. Settle each before the first draft,
+and when the answer is not obvious, **propose** rather than ask open-ended:
+
+1. **Audience.** Internal posting (the reader knows the client's systems and codenames) or
+   external (they do not)? This flips several standing rules: codenames, client name in the
+   summary, which email, which GitHub accounts. Standing rules about codenames and client
+   names apply to external readers; for an internal reader, use the real system names.
+2. **Page target.** One page, or more for this application? If more, say how full. Do not
+   discover this halfway; a 1 → 2 → 1 page swing costs three versions.
+3. **Headline.** Offer three options with a one-line reason each, in the JD's role wording but
+   truthful to the user's real level and discipline. Record what they refuse. If the JD says
+   "ML engineer" and the user is not one, agree the positioning now, and keep ML wording out of
+   headline and summary unless the master doc has real ML work.
+4. **Header.** Which email (personal or company), which links (portfolio, client-org GitHub
+   shown as `*(Client)*`, newsletter or none) for this audience.
+5. **Product context.** For each role the resume will lean on, the one-paragraph "what this
+   system does and why it matters" (its internal about page is ideal). Bullets that carry
+   business context and architectural significance came only after the user pasted this; ask
+   for it up front instead of drafting thin bullets first.
+6. **Extra material.** The user's portfolio or credentials pages (awards, recognitions,
+   certifications, project years). Read them once now, and ask which to include.
+
 Use `AskUserQuestion` when the session supports it. Save every answer that will matter next
-time into `data/resume-preferences.md` or `config/user.json` right away.
+time into `data/resume-preferences.md` or `config/user.json` right away, and every new
+**fact** (a tool used, an award, a project year, a team size) into `data/master-experience.md`
+in the same turn, so it is never asked twice.
+
+### Propose before big rewrites
+
+For anything that changes positioning (headline, summary angle, which projects, new sections),
+send a short numbered list of proposed changes and wait for the yes ("tell me first, we agree,
+then change"). Apply the whole approved list in one version.
 
 ## Step 5 — Tailoring rules
 
@@ -116,6 +145,16 @@ time into `data/resume-preferences.md` or `config/user.json` right away.
 - **Reframe partial matches explicitly**, and keep every claim defensible in an interview.
   When a bullet describes team work, say so in conversation so the user can prepare their part.
 - **Be honest about gaps** — flag them; never write around them.
+- **Write to the page target, then keep an overflow list.** Draft at the length agreed in the
+  brief, choosing projects, certifications and bullets by JD relevance. List what was left out
+  and why in the reply, so "bring X back" is a swap, not a rewrite.
+- **Bullets carry business context and architectural weight**, not only technology. "Retired a
+  recurring incident with a pre-event SOP" shows less than the same line naming the business
+  event it protects. A framework bullet should say what it lets others do (pluggable tasks,
+  add or remove by requirement), not only the patterns used.
+- **Order projects by JD relevance**, and give each a year if the user's work spans years.
+- **Awards and recognition** get a short section when the user has them and the page allows.
+  Name the issuing organization on each.
 
 ## Step 6 — Hand off
 
@@ -140,6 +179,16 @@ Every correction is one of two things. Decide which, every time:
 
 Batch the fixes: apply everything from the user's message in one new version, rebuild, run the
 checker, and only then report. One version per message, not one per fix.
+
+- **"This version only", "not as a rule", "just for this resume"** marks a one-off. Apply it
+  to this resume and do not write it to the preferences file.
+- **Render problems are not content changes.** Clipped corners, header insets and similar
+  layout bugs are fixed in place and rebuilt, without a new version folder. Open the PDF and
+  check the page edges and the last line before showing it.
+- **Every version reply carries a change log:** added, removed, reworded, moved, and what
+  moved off the page. The user should never need to ask "did you chop anything from page 1?".
+- **Confirm facts once.** When the user adds a fact (a pipeline tool, a flow count, an award),
+  write it to the master doc and use it; do not re-ask in later versions.
 
 ## `data/resume-preferences.md` — template
 
