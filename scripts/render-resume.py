@@ -94,11 +94,12 @@ def plain(text):
     return inline(text).replace("<strong>", "").replace("</strong>", "")
 
 
-def iconize(fragment):
-    """Give links whose visible text is the URL itself a small icon, picked from the address."""
+def iconize(fragment, labels=False):
+    """Give links whose visible text is the URL itself a small icon, picked from the address.
+    labels=True (header links) also icons worded labels such as "Tech Newsletter"."""
     def rep(m):
         url, text = m.group(1), m.group(2)
-        if "." not in text or " " in text.strip():
+        if not labels and ("." not in text or " " in text.strip()):
             return m.group(0)          # a worded label, not a visible URL: leave it alone
         low = url.lower()
         if "linkedin.com" in low:
@@ -140,7 +141,7 @@ def render_body(md_text, header="split"):
             out.append(f'<div class="headline">{inline(headline)}</div>')
             out.append('<div class="contact">' + ' <span class="sep">·</span> '.join(inline(p) for p in contact.split(" · ")) + "</div></div>")
             if links:
-                out.append('<div class="links">' + "".join(f"<div>{iconize(inline(p))}</div>" for p in links.split(" · ")) + "</div>")
+                out.append('<div class="links">' + "".join(f"<div>{iconize(inline(p), labels=True)}</div>" for p in links.split(" · ")) + "</div>")
             out.append("</div>")
             while i + 1 < len(lines) and not lines[i + 1].startswith("#"):
                 i += 1
