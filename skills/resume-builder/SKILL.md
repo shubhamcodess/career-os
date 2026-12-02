@@ -9,7 +9,7 @@ description: >
 
 # Resume Builder
 
-Write `resumes/[Company]_[Role]_[YYYY-MM-DD]_v[N]/resume.md` in the format below. The format is
+Write `resumes/[Company]_[Role]/resume.md` (one file per job; versions are `vN/` PDF folders, see `resume-tailoring`) in the format below. The format is
 a contract with `scripts/render-resume.py`: follow it and the HTML and PDF build with one
 command. Read `data/resume-preferences.md` first; where it disagrees with this file, it wins.
 

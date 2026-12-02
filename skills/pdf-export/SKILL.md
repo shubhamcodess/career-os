@@ -11,7 +11,7 @@ description: >
 
 # PDF Export Skill
 
-Turns `resume.md` into `resume.html` and `resume.pdf` with one command. Rendering goes through
+Turns `resume.md` into `vN/<PDF-name>.pdf` with one command (HTML is built in a temp dir and discarded). Rendering goes through
 a real Chrome engine (Puppeteer), so the PDF is exactly what the HTML shows.
 
 ## Pipeline

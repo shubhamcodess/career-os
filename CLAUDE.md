@@ -157,7 +157,7 @@ career-os/
 │       ├── company-intel/        ← One file per researched company
 │       └── role-portraits/       ← One file per GitHub market map
 ├── resumes/                      ← Generated resumes
-│   └── [Company]_[Role]_[date]_v[N]/{resume.md,resume.html,resume.pdf}
+│   └── [Company]_[Role]/{resume.md,jd-keywords.json,v1/,v2/…}   ← PDF only inside vN
 ├── checkpoints/interview-state.md
 ├── exports/portfolio-brief.json
 ├── scripts/
@@ -361,14 +361,14 @@ These aren't required every time — ask once per company/role, don't force it r
 Every generated resume lives in its own folder under `resumes/`:
 
 ```
-resumes/Razorpay_SeniorPM_2026-09-07_v1/
-├── resume.md         ← Editable source (format in skills/resume-builder/SKILL.md)
+resumes/Razorpay_SeniorPM/
+├── resume.md         ← The one working file: source, then `<!-- NOTES -->` (brief, PDF-name, overflow, change log)
 ├── jd-keywords.json  ← The job's terms, written once, scored on every version
-├── resume.html       ← Built by scripts/render-resume.py from the active template
-└── resume.pdf        ← Final PDF (via Puppeteer)
+├── v1/ShubhamPrakash_Senior_PM.pdf
+└── v2/ShubhamPrakash_Senior_PM.pdf   ← PDF only; no per-version .md or .html
 ```
 
-**Naming:** `[Company]_[Role]_[YYYY-MM-DD]_v[N]`
+**Naming:** folder `[Company]_[Role]`; PDF `ShubhamPrakash_[Position].pdf` (position confirmed with the user once). Be token-lean: see "Output layout and token budget" in `skills/resume-tailoring/SKILL.md`.
 
 **If the company is Google, read `skills/google-resume/SKILL.md` first.** It adds a
 minimum-qualification gate, Google's 3-applications-per-30-days budget, and Google's
@@ -379,7 +379,7 @@ own bullet formula on top of the pipeline below.
 2. Check for existing company-intel and role-portrait; offer to refresh if stale
 3. Fetch/parse JD, write `jd-keywords.json`, map evidence, ask open questions once → `resume-tailoring` skill
 4. Write `resume.md` → `resume-builder` skill, then humanizer pass → `resume-humanizer` skill
-5. Build: `python3 scripts/render-resume.py resumes/[folder]` → `pdf-export` skill
+5. Build: `python3 scripts/render-resume.py resumes/[folder]` (writes the next `vN/` PDF only) → `pdf-export` skill
 6. Check: `python3 scripts/ats-check.py resumes/[folder]` → `resume-ats-optimizer` skill. Fix and rebuild until 0 fails, 0 warnings
 7. Look at the PDF once, then show the user. Log to `data/version-registry.md`
 8. Back up: `bash scripts/sync-vault.sh -m "resume: …"` (resume folders are personal data, never committed to the framework repo)
@@ -387,7 +387,7 @@ own bullet formula on top of the pipeline below.
 10. Offer: "Generate a cover letter for this application? (`make cover letter for [Company/Role]`)"
 
 **For `make cover letter for [Company/Role]`** — reads `skills/cover-letter/SKILL.md`:
-1. Locate the targeted `resume.md` for this company/role (latest version)
+1. Locate the targeted `resume.md` for this company/role
 2. Parse JD (reuse from resume pipeline or re-fetch)
 3. Write cover letter using targeted resume achievements + master doc depth
 4. Run humanizer pass (cover-letter-specific rules)
@@ -582,7 +582,7 @@ The ASCII template below is kept for reference only — do NOT render it as plai
   make cover letter for [Company/Role]  Cover letter from targeted resume → humanized PDF
   jd check                             Analyze JD for red/yellow/green flags before applying
   ats check                            ATS audit on latest resume
-  export pdf                           Re-export PDF from latest resume.html
+  export pdf                           Rebuild the latest vN PDF (`render-resume.py --redo`)
   use template [name]                  Switch resume template
   version log                          All resume versions
   diff [company] v1 v2                 Compare two resume versions

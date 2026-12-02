@@ -254,13 +254,16 @@ def main():
     args = ap.parse_args()
 
     folder = Path(args.folder)
-    md, pdf = folder / "resume.md", folder / "resume.pdf"
+    md = folder / "resume.md"
+    vdirs = sorted((d for d in folder.glob("v[0-9]*") if d.is_dir()), key=lambda d: int(d.name[1:]))
+    pdfs = sorted(vdirs[-1].glob("*.pdf")) if vdirs else sorted(folder.glob("*.pdf"))
+    pdf = pdfs[0] if pdfs else folder / "resume.pdf"
     for p in (md, pdf):
         if not p.exists():
             sys.exit(f"Not found: {p}  (build it first: python3 scripts/render-resume.py {folder})")
 
     r = Report()
-    md_text = md.read_text(encoding="utf-8")
+    md_text = md.read_text(encoding="utf-8").split("<!-- NOTES -->")[0]
     doc = pymupdf.open(pdf)
     text = check_layout(doc, md, r, args.pages)
     check_parsing(text, md_text, r)

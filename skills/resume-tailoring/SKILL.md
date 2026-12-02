@@ -23,6 +23,29 @@ generic rules below where they conflict.
 |---|---|
 | Google | `skills/google-resume/SKILL.md`: MQ gate, 3-applications-per-30-days budget, X-Y-Z bullets |
 
+## Output layout and token budget — read first
+
+One folder per job, never one per version. Only the PDF is a deliverable.
+
+```
+resumes/[Company]_[Role]/
+├── jd-keywords.json                 ← the job's terms, written once
+├── resume.md                        ← the ONE working file: resume source on top,
+│                                      then `<!-- NOTES -->` and the brief, decisions, overflow, change log
+├── v1/ShubhamPrakash_[Position].pdf
+└── v2/ShubhamPrakash_[Position].pdf
+```
+
+- **No per-version `.md` or `.html`.** The renderer builds HTML in a temp dir and keeps only the PDF.
+  A new version = edit `resume.md` in place, then `render-resume.py` (next `vN`). Render-only fixes
+  use `--redo` (rebuilds the latest `vN`, no new version).
+- **Confirm the position name once**, with the brief, and store it in the notes block as
+  `PDF-name: ShubhamPrakash_Backend_Engineer`. The PDF is always named from it, never `resume.pdf`.
+- **Token discipline:** read the master doc by grep or Project Selection Index plus the sections
+  needed, not whole. Change `resume.md` with small `Edit` calls, never rewrite it. Do not re-read a
+  file after editing it, do not print the PDF text, and look at the PDF image once per version at most.
+  Run render and ats-check in one command and show only the tail.
+
 ## Step 0 — Load what is already decided
 
 Read these before anything else. Never re-ask what they answer.
@@ -32,8 +55,8 @@ Read these before anything else. Never re-ask what they answer.
    suggestions.** If the file is missing, create it from the template at the end of this skill
    the first time the user corrects a draft.
 2. `config/user.json` → `profile` — name, email, phone, location, links.
-3. The latest resume folder in `resumes/`, if any — its `resume.md` is the best starting
-   structure, and `data/version-registry.md` says what changed in each version and why.
+3. The closest existing job folder in `resumes/` — its `resume.md` is the best starting
+   structure (copy it into the new folder), and its notes block says what changed and why.
 4. `data/master-experience.md` — the only source of facts. Read the Project Selection Index
    and its rules before choosing projects.
 
@@ -161,9 +184,11 @@ then change"). Apply the whole approved list in one version.
 Write `resume.md` following `skills/resume-builder/SKILL.md` (structure and writing rules), then:
 
 ```bash
-python3 scripts/render-resume.py resumes/[folder]     # html + pdf, fitted to the page target
-python3 scripts/ats-check.py resumes/[folder]         # must end with 0 fails, 0 warnings
+python3 scripts/render-resume.py resumes/[folder] && python3 scripts/ats-check.py resumes/[folder] | tail -25
+# --redo rebuilds the latest vN in place; --name overrides the PDF name; --version N targets a folder
 ```
+(Set `PUPPETEER_EXECUTABLE_PATH` to the system Chrome if Puppeteer cannot find a browser.)
+The checker reads the latest `vN` PDF; it must end with 0 fails, 0 warnings.
 
 Fix what the checker reports, **then** show the user. See `skills/resume-ats-optimizer/SKILL.md`
 and `skills/pdf-export/SKILL.md`.
@@ -172,7 +197,7 @@ and `skills/pdf-export/SKILL.md`.
 
 Every correction is one of two things. Decide which, every time:
 
-1. **About this resume only** (a specific bullet, this JD's wording) → fix it in a new version.
+1. **About this resume only** (a specific bullet, this JD's wording) → edit `resume.md`, build a new `vN`.
 2. **A standing preference** (how they want titles, numbers, links, locations, tone, layout) →
    fix it **and append it to `data/resume-preferences.md`** in the same turn, so it is never
    raised again. When unsure, treat it as standing.
@@ -183,7 +208,7 @@ checker, and only then report. One version per message, not one per fix.
 - **"This version only", "not as a rule", "just for this resume"** marks a one-off. Apply it
   to this resume and do not write it to the preferences file.
 - **Render problems are not content changes.** Clipped corners, header insets and similar
-  layout bugs are fixed in place and rebuilt, without a new version folder. Open the PDF and
+  layout bugs are fixed in place and rebuilt with `--redo`, without a new version. Open the PDF and
   check the page edges and the last line before showing it.
 - **Every version reply carries a change log:** added, removed, reworded, moved, and what
   moved off the page. The user should never need to ask "did you chop anything from page 1?".

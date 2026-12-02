@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Career OS — Resume renderer: resume.md → resume.html → resume.pdf, fitted to a page target.
+Career OS — Resume renderer: resume.md → (scratch html) → vN/<name>.pdf, fitted to a page target.
 
     python3 scripts/render-resume.py resumes/<folder>            # build html + pdf, auto-fit to 1 page
     python3 scripts/render-resume.py resumes/<folder> --pages 2
@@ -60,12 +60,14 @@ Rules the renderer relies on:
   • any other "## Section" works too: bullets become a list, "**a** | b | c" a row, text a line
 """
 import argparse
+import tempfile
 import html
 import re
 import subprocess
 import sys
 from pathlib import Path
 
+NOTES_MARK = "<!-- NOTES -->"
 ROOT = Path(__file__).resolve().parent.parent
 DENSITIES = ["roomy", "normal", "compact", "tight"]
 
@@ -237,17 +239,29 @@ def main():
     ap.add_argument("--density", default="auto", choices=["auto"] + DENSITIES)
     ap.add_argument("--pages", type=int, default=1, help="page target (default 1)")
     ap.add_argument("--header", default="split", choices=["split", "centered"])
-    ap.add_argument("--no-pdf", action="store_true", help="write the HTML only")
+    ap.add_argument("--no-pdf", action="store_true", help="write the HTML only (scratch)")
+    ap.add_argument("--name", default=None, help="PDF file name without .pdf (default: PDF-name: line in the notes block)")
+    ap.add_argument("--version", type=int, default=None, help="write into vN (default: next version)")
+    ap.add_argument("--redo", action="store_true", help="rebuild the latest version in place (render fixes, no new version)")
     args = ap.parse_args()
 
     target = Path(args.target)
     md_path = target / "resume.md" if target.is_dir() else target
     if not md_path.exists():
         sys.exit(f"Not found: {md_path}")
-    html_path, pdf_path = md_path.with_suffix(".html"), md_path.with_suffix(".pdf")
+    folder = md_path.parent
+    raw = md_path.read_text(encoding="utf-8")
+    source, _, notes = raw.partition(NOTES_MARK)       # everything after the marker is working notes
+    name = args.name or (re.search(r"^PDF-name:\s*(\S+)", notes, re.M) or [None, "ShubhamPrakash_Resume"])[1]
+    existing = sorted(int(d.name[1:]) for d in folder.glob("v[0-9]*") if d.is_dir())
+    n = args.version or (existing[-1] if existing and args.redo else (existing[-1] + 1 if existing else 1))
+    vdir = folder / f"v{n}"
+    vdir.mkdir(exist_ok=True)
+    pdf_path = vdir / f"{name}.pdf"
+    html_path = Path(tempfile.mkdtemp()) / "resume.html"   # scratch only: never kept in the folder
 
     template = find_template(args.template).read_text(encoding="utf-8")
-    body = render_body(md_path.read_text(encoding="utf-8"), header=args.header)
+    body = render_body(source, header=args.header)
 
     def write(density):
         html_path.write_text(template.replace("{{DENSITY}}", density).replace("{{RESUME_CONTENT}}", body), encoding="utf-8")
