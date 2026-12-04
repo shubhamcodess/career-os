@@ -5,7 +5,7 @@ Career OS — Resume renderer: resume.md → (scratch html) → vN/<name>.pdf, f
     python3 scripts/render-resume.py resumes/<folder>            # build html + pdf, auto-fit to 1 page
     python3 scripts/render-resume.py resumes/<folder> --pages 2
     python3 scripts/render-resume.py resumes/<folder> --density compact --no-pdf
-    python3 scripts/render-resume.py resumes/<folder> --template default --header centered
+    python3 scripts/render-resume.py resumes/<folder> --template default --header compact   # shortest header
 
 It tries each density (roomy → normal → compact → tight) and keeps the roomiest one that fits
 the page target without the content being wider than the page. If nothing fits it says by how
@@ -138,7 +138,7 @@ def render_body(md_text, header="split"):
             headline = block[0].strip("*") if block else ""
             contact = block[1] if len(block) > 1 else ""
             links = block[2] if len(block) > 2 else ""
-            cls = "header centered" if header == "centered" else "header"
+            cls = "header" if header == "split" else f"header {header}"
             out.append(f'<div class="{cls}"><div class="id"><h1 class="name">{inline(line[2:])}</h1>')
             out.append(f'<div class="headline">{inline(headline)}</div>')
             out.append('<div class="contact">' + ' <span class="sep">·</span> '.join(inline(p) for p in contact.split(" · ")) + "</div></div>")
@@ -238,7 +238,7 @@ def main():
     ap.add_argument("--template", default=None, help="template name in templates/resume-templates/ (default: the one marked default)")
     ap.add_argument("--density", default="auto", choices=["auto"] + DENSITIES)
     ap.add_argument("--pages", type=int, default=1, help="page target (default 1)")
-    ap.add_argument("--header", default="split", choices=["split", "centered"])
+    ap.add_argument("--header", default="split", choices=["split", "centered", "compact"])
     ap.add_argument("--no-pdf", action="store_true", help="write the HTML only (scratch)")
     ap.add_argument("--name", default=None, help="PDF file name without .pdf (default: PDF-name: line in the notes block)")
     ap.add_argument("--version", type=int, default=None, help="write into vN (default: next version)")
