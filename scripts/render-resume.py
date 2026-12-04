@@ -54,12 +54,14 @@ resume.md format (this is the contract; skills/resume-builder/SKILL.md explains 
 
 Rules the renderer relies on:
   • fields on a row are separated by " | ", items inside a field by " · "
+  • a "VMargin: 0.4in" line in the notes block tightens the top and bottom page margins
   • the links line under the contact line is optional; write the visible text as the URL itself
     (an ATS reads visible text, not the hyperlink target)
   • a link whose visible text is a URL gets a small icon chosen from its address
   • any other "## Section" works too: bullets become a list, "**a** | b | c" a row, text a line
 """
 import argparse
+import os
 import tempfile
 import html
 import re
@@ -253,6 +255,9 @@ def main():
     raw = md_path.read_text(encoding="utf-8")
     source, _, notes = raw.partition(NOTES_MARK)       # everything after the marker is working notes
     name = args.name or (re.search(r"^PDF-name:\s*(\S+)", notes, re.M) or [None, "ShubhamPrakash_Resume"])[1]
+    vmargin = re.search(r"^VMargin:\s*(\S+)", notes, re.M)   # top/bottom page margin, e.g. 0.4in
+    if vmargin:
+        os.environ["PDF_VMARGIN"] = vmargin[1]
     existing = sorted(int(d.name[1:]) for d in folder.glob("v[0-9]*") if d.is_dir())
     n = args.version or (existing[-1] if existing and args.redo else (existing[-1] + 1 if existing else 1))
     vdir = folder / f"v{n}"

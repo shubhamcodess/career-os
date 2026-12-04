@@ -62,8 +62,8 @@ async function exportPDF(htmlPath, pdfPath) {
       format: 'A4',
       printBackground: true,
       margin: {
-        top: '0.6in',
-        bottom: '0.6in',
+        top: process.env.PDF_VMARGIN || '0.6in',
+        bottom: process.env.PDF_VMARGIN || '0.6in',
         left: '0.65in',
         right: '0.65in'
       },
